@@ -9,6 +9,8 @@ import {
   Send,
   CheckCheck,
   ArrowLeft,
+  MoreVertical,
+  Trash2,
 } from "lucide-react";
 import { useUser } from "../context/userProvider";
 import { io } from "socket.io-client";
@@ -31,6 +33,8 @@ export default function UserList() {
   const [search, setSearch] = useState("");
 
   const [messages, setMessages] = useState([]);
+  const [openMessageMenu, setOpenMessageMenu] = useState(null);
+
   const [showEmoji, setShowEmoji] = useState(false);
 
   // ! IMAGE / VIDEO
@@ -148,6 +152,22 @@ export default function UserList() {
       );
     };
 
+    // DELETE MESSAGE FOR ME
+    const handleMessageDeletedForMe = ({ messageId }) => {
+      setMessages((prev) =>
+        prev.filter((msg) => String(msg._id) !== String(messageId)),
+      );
+      setOpenMessageMenu(null);
+    };
+
+    // DELETE MESSAGE FOR EVERYONE
+    const handleMessageDeletedForEveryone = ({ messageId }) => {
+      setMessages((prev) =>
+        prev.filter((msg) => String(msg._id) !== String(messageId)),
+      );
+      setOpenMessageMenu(null);
+    };
+
     // RECEIVE MESSAGE
     const receiveMessage = (data) => {
       setMessages((prev) => {
@@ -171,23 +191,16 @@ export default function UserList() {
       }
     };
 
-    // ALL ONLINE USERS
     const handleOnlineUsers = ({ users }) => {
       setOnlineUsers(users);
     };
 
-    // USER ONLINE
     const handleUserOnline = ({ userId }) => {
-      setOnlineUsers((prev) => {
-        if (prev.includes(userId)) {
-          return prev;
-        }
-
-        return [...prev, userId];
-      });
+      setOnlineUsers((prev) =>
+        prev.includes(userId) ? prev : [...prev, userId],
+      );
     };
 
-    // USER OFFLINE
     const handleUserOffline = ({ userId, lastSeen }) => {
       setOnlineUsers((prev) => prev.filter((id) => id !== userId));
 
@@ -202,6 +215,9 @@ export default function UserList() {
     socket.on("userOnline", handleUserOnline);
     socket.on("userOffline", handleUserOffline);
 
+    socket.on("messageDeletedForMe", handleMessageDeletedForMe);
+    socket.on("messageDeletedForEveryone", handleMessageDeletedForEveryone);
+
     socket.emit("joinChat", user._id);
 
     return () => {
@@ -210,6 +226,9 @@ export default function UserList() {
       socket.off("onlineUsers", handleOnlineUsers);
       socket.off("userOnline", handleUserOnline);
       socket.off("userOffline", handleUserOffline);
+
+      socket.off("messageDeletedForMe", handleMessageDeletedForMe);
+      socket.off("messageDeletedForEveryone", handleMessageDeletedForEveryone);
     };
   }, [user?._id, chatUserId]);
 
@@ -264,6 +283,32 @@ export default function UserList() {
   const handleBackToUsers = () => {
     setSearchParams({});
     setShowEmoji(false);
+  };
+
+  // ! DELETE MESSAGE FOR ME
+  const deleteMessageForMe = (msg) => {
+    if (!window.confirm("Delete this message for you?")) return;
+
+    socket.emit("deleteForMe", {
+      messageId: msg._id,
+      userId: user._id,
+    });
+
+    setOpenMessageMenu(null);
+  };
+
+  // ! DELETE MESSAGE FOR EVERYONE
+  const deleteMessageForEveryone = (msg) => {
+    if (String(msg.sender) !== String(user?._id)) return;
+
+    if (!window.confirm("Delete this message for everyone?")) return;
+
+    socket.emit("deleteForEveryone", {
+      messageId: msg._id,
+      userId: user._id,
+    });
+
+    setOpenMessageMenu(null);
   };
 
   // ! CURRENT CHAT MESSAGES
@@ -821,10 +866,53 @@ export default function UserList() {
                       }`}
                     >
                       <div
-                        className={`max-w-[88%] overflow-hidden rounded-lg shadow-sm sm:max-w-[75%] lg:max-w-[65%] ${
+                        className={`relative max-w-[88%] rounded-lg shadow-sm sm:max-w-[75%] lg:max-w-[65%] ${
                           msg.type === "text" ? "px-3 py-2" : "p-1"
                         } ${isMine ? "bg-[#d9fdd3]" : "bg-white"}`}
                       >
+                        {!msg._id ? null : (
+                          <div className="absolute right-1 top-1 z-20">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setOpenMessageMenu((prev) =>
+                                  prev === msg._id ? null : msg._id,
+                                )
+                              }
+                              className="flex size-7 items-center justify-center rounded-full bg-black/5 text-[#54656f] hover:bg-black/10"
+                              title="Message options"
+                            >
+                              <MoreVertical size={17} />
+                            </button>
+
+                            {openMessageMenu === msg._id && (
+                              <div className="absolute right-0 top-8 z-50 w-48 overflow-hidden rounded-lg bg-white py-1 shadow-xl">
+                                <button
+                                  type="button"
+                                  onClick={() => deleteMessageForMe(msg)}
+                                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-[#111b21] hover:bg-[#f5f6f6]"
+                                >
+                                  <Trash2 size={16} />
+                                  Delete for me
+                                </button>
+
+                                {isMine && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      deleteMessageForEveryone(msg)
+                                    }
+                                    className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50"
+                                  >
+                                    <Trash2 size={16} />
+                                    Delete for everyone
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         <div>
                           {msg.type === "image" ? (
                             <img

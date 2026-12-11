@@ -1,16 +1,16 @@
-const mongoose = require('mongoose')
+const mongoose = require("mongoose");
 
 const messageSchema = new mongoose.Schema(
   {
     sender: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'UserWhatapp',
+      ref: "UserWhatapp",
       required: true,
     },
 
     receiver: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'UserWhatapp',
+      ref: "UserWhatapp",
       required: true,
     },
 
@@ -22,8 +22,8 @@ const messageSchema = new mongoose.Schema(
 
     type: {
       type: String,
-      enum: ['text', 'image', 'video', 'audio'],
-      default: 'text',
+      enum: ["text", "image", "video", "audio"],
+      default: "text",
     },
 
     delivered: {
@@ -35,20 +35,20 @@ const messageSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
+    // Delete for me
+    deletedFor: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "UserWhatapp",
+      },
+    ],
   },
   {
     timestamps: true,
   },
-)
+);
 
-const Message = mongoose.model('MessageWhatapp', messageSchema)
+const Message = mongoose.model("MessageWhatapp", messageSchema);
 
-module.exports = Message
-
-//  {
-//     "name": "Rahul Patel",
-//     "email": "rahul@gmail.com",
-//     "password": "123456",
-//     "number": 9876543210,
-//     "age": 22
-//   },
+module.exports = Message;

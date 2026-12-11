@@ -98,7 +98,6 @@ function setupSocket(io) {
       socket.broadcast.emit("userOnline", {
         userId,
       });
-
     });
 
     // ! privateMessage send => GET & save database
@@ -161,6 +160,76 @@ function setupSocket(io) {
         }
       } catch (error) {
         console.log("Mark Messages Seen Error:", error);
+      }
+    });
+
+    // ! DELETE MESSAGE FOR ME
+    socket.on("deleteForMe", async ({ messageId, userId }) => {
+      try {
+        if (!messageId || !userId) return;
+
+        // Only the logged-in socket user can delete for themselves
+        if (socket.userId !== userId) return;
+
+        const message = await Message.findById(messageId);
+
+        if (!message) return;
+
+        // Only sender or receiver can hide this message
+        if (
+          message.sender.toString() !== userId &&
+          message.receiver.toString() !== userId
+        ) {
+          return;
+        }
+
+        await Message.findByIdAndUpdate(messageId, {
+          $addToSet: { deletedFor: userId },
+        });
+
+        socket.emit("messageDeletedForMe", {
+          messageId,
+        });
+      } catch (error) {
+        console.log("Delete For Me Error:", error);
+      }
+    });
+
+    // ! DELETE MESSAGE FOR EVERYONE
+    socket.on("deleteForEveryone", async ({ messageId, userId }) => {
+      try {
+        if (!messageId || !userId) return;
+
+        // Only the logged-in socket user can request deletion
+        if (socket.userId !== userId) return;
+
+        const message = await Message.findById(messageId);
+
+        if (!message) return;
+
+        // Only the original sender can delete for everyone
+        if (message.sender.toString() !== userId) return;
+
+        const senderId = message.sender.toString();
+        const receiverId = message.receiver.toString();
+
+        await Message.findByIdAndDelete(messageId);
+
+        // Notify sender and receiver in real time
+        const senderSocketId = onlineUsers.get(senderId);
+        const receiverSocketId = onlineUsers.get(receiverId);
+
+        const payload = { messageId };
+
+        if (senderSocketId) {
+          io.to(senderSocketId).emit("messageDeletedForEveryone", payload);
+        }
+
+        if (receiverSocketId && receiverSocketId !== senderSocketId) {
+          io.to(receiverSocketId).emit("messageDeletedForEveryone", payload);
+        }
+      } catch (error) {
+        console.log("Delete For Everyone Error:", error);
       }
     });
 
