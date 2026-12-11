@@ -9,7 +9,7 @@ export default function Loading({
   return (
     <div
       className={`flex w-full items-center justify-center ${
-        fullScreen ? "min-h-screen" : "min-h-[260px] h-full"
+        fullScreen ? "min-h-screen" : "min-h-65 h-full"
       } ${className}`}
       role="status"
       aria-label={text}

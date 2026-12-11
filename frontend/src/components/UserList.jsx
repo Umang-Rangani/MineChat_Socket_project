@@ -16,8 +16,10 @@ import { useSearchParams } from "react-router-dom";
 import { uploadFile } from "../utils/uploadFile";
 import Loading from "./Loading";
 
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+
 // ! socket
-const socket = io("http://localhost:3000", {
+const socket = io(BACKEND_URL, {
   withCredentials: true,
 });
 
@@ -472,6 +474,27 @@ export default function UserList() {
     setMessage("");
   };
 
+  // ! HANDLE SEND BUTTON
+  const handleSendClick = async () => {
+    if (!chatUserId || !user?._id || isMediaSending) return;
+
+    if (pimage) {
+      await handlePreviewSend();
+      return;
+    }
+
+    if (!message.trim()) return;
+
+    socket.emit("privateMessage", {
+      sender: user._id,
+      receiver: chatUserId,
+      content: message.trim(),
+      type: "text",
+    });
+
+    setMessage("");
+  };
+
   // ! FILE INPUT
   const handleImage = (e) => {
     const file = e.target.files?.[0];
@@ -517,6 +540,31 @@ export default function UserList() {
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
+    }
+  };
+
+  // ! HANDLE MEDIA PREVIEW SEND
+  const handlePreviewSend = async () => {
+    if (!pimage || !chatUserId || !user?._id) return;
+
+    try {
+      setIsMediaSending(true);
+
+      const uploadedPath = await uploadFile(pimage.name, pimage, "chat");
+
+      socket.emit("privateMessage", {
+        sender: user._id,
+        receiver: chatUserId,
+        content: uploadedPath,
+        type: previewType,
+      });
+
+      removePreview();
+    } catch (error) {
+      console.log("Image Send Error:", error);
+      alert("Image upload failed.");
+    } finally {
+      setIsMediaSending(false);
     }
   };
 
@@ -752,7 +800,7 @@ export default function UserList() {
             </div>
 
             {/* CHAT MESSAGES */}
-            <div className="chat-scroll min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5 sm:py-5 lg:px-8 lg:py-6">
+            <div className="whatsapp-scroll min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5 sm:py-5 lg:px-8 lg:py-6">
               <div className="mx-auto flex max-w-5xl flex-col gap-2">
                 <div className="my-3 flex justify-center">
                   <span className="rounded-lg bg-white px-3 py-1 text-[10px] text-[#667781] shadow-sm">
@@ -880,7 +928,7 @@ export default function UserList() {
 
                     {/* EMOJI PANEL */}
                     {showEmoji && (
-                      <div className="fixed bottom-20 left-2 right-2 z-50 h-64 overflow-y-auto rounded-xl bg-white p-3 shadow-xl sm:absolute sm:bottom-20 sm:left-2 sm:right-auto sm:h-80 sm:w-80 sm:p-4">
+                      <div className="whatsapp-scroll fixed bottom-20 left-2 right-2 z-50 h-64 overflow-y-auto overscroll-contain rounded-xl bg-white p-3 shadow-xl sm:absolute sm:bottom-20 sm:left-2 sm:right-auto sm:h-80 sm:w-80 sm:p-4">
                         <div className="mb-3 flex items-center justify-between">
                           <p className="text-sm font-semibold text-[#111b21]">
                             Emoji
@@ -898,21 +946,53 @@ export default function UserList() {
                         <div className="grid grid-cols-8 gap-2 text-xl sm:text-2xl">
                           {[
                             "😀",
+                            "😃",
+                            "😄",
+                            "😁",
+                            "😆",
                             "😂",
-                            "😍",
                             "🤣",
+                            "🥹",
                             "😊",
-                            "😎",
+                            "😍",
                             "🥰",
                             "😘",
-                            "👍",
-                            "❤️",
-                            "🔥",
-                            "👏",
-                            "🎉",
-                            "😁",
+                            "😉",
+                            "😎",
+                            "🤩",
+                            "😭",
                             "😢",
                             "😡",
+                            "🤔",
+                            "🙄",
+                            "😴",
+                            "🤗",
+                            "🫡",
+                            "🫶",
+                            "❤️",
+                            "🩷",
+                            "💔",
+                            "💕",
+                            "💯",
+                            "🔥",
+                            "✨",
+                            "🎉",
+                            "👍",
+                            "👎",
+                            "👏",
+                            "🙏",
+                            "🙌",
+                            "💪",
+                            "🤝",
+                            "👌",
+                            "🥳",
+                            "😋",
+                            "🤭",
+                            "😅",
+                            "😇",
+                            "💀",
+                            "🌹",
+                            "❤️‍🔥",
                           ].map((emoji) => (
                             <button
                               key={emoji}
@@ -920,7 +1000,7 @@ export default function UserList() {
                               onClick={() => {
                                 setMessage((prev) => prev + emoji);
                               }}
-                              className="rounded p-1 hover:bg-gray-100"
+                              className="rounded-lg p-1 transition hover:scale-125 hover:bg-gray-100"
                             >
                               {emoji}
                             </button>
@@ -979,33 +1059,18 @@ export default function UserList() {
 
                         <button
                           type="button"
-                          onClick={async () => {
-                            if (!pimage || !chatUserId || !user?._id) return;
-
-                            try {
-                              const uploadedPath = await uploadFile(
-                                pimage.name,
-                                pimage,
-                                "chat",
-                              );
-
-                              socket.emit("privateMessage", {
-                                sender: user._id,
-                                receiver: chatUserId,
-                                content: uploadedPath,
-                                type: previewType,
-                              });
-
-                              removePreview();
-                            } catch (error) {
-                              console.log("Image Send Error:", error);
-                              alert("Image upload failed.");
-                            }
-                          }}
-                          className="mt-5 flex h-11 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-[#00a884] font-semibold text-white hover:bg-[#008f72]"
+                          onClick={handlePreviewSend}
+                          disabled={isMediaSending}
+                          className="mt-5 flex h-11 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-[#00a884] font-semibold text-white hover:bg-[#008f72] disabled:cursor-not-allowed disabled:opacity-70"
                         >
-                          <Send size={18} />
-                          Send
+                          {isMediaSending ? (
+                            <span className="size-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                          ) : (
+                            <>
+                              <Send size={18} />
+                              Send
+                            </>
+                          )}
                         </button>
                       </div>
                     )}
@@ -1039,59 +1104,22 @@ export default function UserList() {
                     ) : message.trim() || pimage ? (
                       <button
                         type="button"
+                        onClick={handleSendClick}
                         disabled={isMediaSending}
-                        onClick={async () => {
-                          if (
-                            !pimage ||
-                            !chatUserId ||
-                            !user?._id ||
-                            isMediaSending
-                          )
-                            return;
-
-                          try {
-                            setIsMediaSending(true);
-
-                            const uploadedPath = await uploadFile(
-                              pimage.name,
-                              pimage,
-                              "chat",
-                            );
-
-                            socket.emit("privateMessage", {
-                              sender: user._id,
-                              receiver: chatUserId,
-                              content: uploadedPath,
-                              type: previewType,
-                            });
-
-                            removePreview();
-                          } catch (error) {
-                            console.log("Media Send Error:", error);
-                            alert("Media upload failed.");
-                          } finally {
-                            setIsMediaSending(false);
-                          }
-                        }}
-                        className="mt-5 flex h-11 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-[#00a884] font-semibold text-white hover:bg-[#008f72] disabled:cursor-not-allowed disabled:opacity-70"
+                        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-white transition hover:bg-[#008f72] disabled:cursor-not-allowed disabled:opacity-70 sm:size-11"
+                        title="Send message"
                       >
                         {isMediaSending ? (
-                          <>
-                            <span className="size-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                            Uploading...
-                          </>
+                          <span className="size-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
                         ) : (
-                          <>
-                            <Send size={18} />
-                            Send
-                          </>
+                          <Send size={18} />
                         )}
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={startVoiceRecording}
-                        className="flex size-10 shrink-0 items-center justify-center rounded-full text-[#54656f] transition hover:bg-[#e2e6e9] sm:size-11"
+                        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-500 text-white transition hover:bg-red-600 sm:size-11"
                         title="Record voice"
                       >
                         <Mic size={21} />

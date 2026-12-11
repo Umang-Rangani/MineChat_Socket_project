@@ -160,9 +160,9 @@ function setupSocket(io) {
         lastSeen,
       });
 
-      console.log("User offline:", socket.userId);
-      console.log("Last seen:", lastSeen);
-      console.log("Online users:", Array.from(onlineUsers.keys()));
+      // console.log("User offline:", socket.userId);
+      // console.log("Last seen:", lastSeen);
+      // console.log("Online users:", Array.from(onlineUsers.keys()));
     });
   });
 }
