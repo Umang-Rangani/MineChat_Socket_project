@@ -43,7 +43,7 @@ var io = new Server(server, {
 /**
  * Setup Socket.IO events.
  */
-
+  
 app.setupSocket(io)
 
 /**
