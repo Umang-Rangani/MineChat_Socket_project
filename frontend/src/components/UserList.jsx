@@ -856,7 +856,7 @@ export default function UserList() {
                 </div>
 
                 {currentMessages.map((msg, index) => {
-                  const isMine = msg.sender === user?._id;
+                  const isMine = String(msg.sender) === String(user?._id);
 
                   return (
                     <div
@@ -870,8 +870,8 @@ export default function UserList() {
                           msg.type === "text" ? "px-3 py-2" : "p-1"
                         } ${isMine ? "bg-[#d9fdd3]" : "bg-white"}`}
                       >
-                        {!msg._id ? null : (
-                          <div className="absolute right-1 top-1 z-20">
+                        {msg._id && (
+                          <div className="absolute right-1 top-1 z-30">
                             <button
                               type="button"
                               onClick={() =>
@@ -879,21 +879,21 @@ export default function UserList() {
                                   prev === msg._id ? null : msg._id,
                                 )
                               }
-                              className="flex size-7 items-center justify-center rounded-full bg-black/5 text-[#54656f] hover:bg-black/10"
+                              className="flex size-7 items-center justify-center rounded-full bg-white/70 text-[#54656f] shadow-sm transition hover:bg-white"
                               title="Message options"
                             >
                               <MoreVertical size={17} />
                             </button>
 
                             {openMessageMenu === msg._id && (
-                              <div className="absolute right-0 top-8 z-50 w-48 overflow-hidden rounded-lg bg-white py-1 shadow-xl">
+                              <div className="absolute right-0 bottom-8 z-50 w-52 overflow-hidden rounded-xl border border-[#e9edef] bg-white py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.18)]">
                                 <button
                                   type="button"
                                   onClick={() => deleteMessageForMe(msg)}
-                                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-[#111b21] hover:bg-[#f5f6f6]"
+                                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-[#111b21] transition hover:bg-[#f5f6f6]"
                                 >
-                                  <Trash2 size={16} />
-                                  Delete for me
+                                  <Trash2 size={17} />
+                                  <span>Delete for me</span>
                                 </button>
 
                                 {isMine && (
@@ -902,10 +902,10 @@ export default function UserList() {
                                     onClick={() =>
                                       deleteMessageForEveryone(msg)
                                     }
-                                    className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50"
+                                    className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-[#dc2626] transition hover:bg-red-50"
                                   >
-                                    <Trash2 size={16} />
-                                    Delete for everyone
+                                    <Trash2 size={17} />
+                                    <span>Delete for everyone</span>
                                   </button>
                                 )}
                               </div>
@@ -916,28 +916,25 @@ export default function UserList() {
                         <div>
                           {msg.type === "image" ? (
                             <img
-                              // src={`http://localhost:3000${msg.content}`}
                               src={`${BACKEND_URL}${msg.content}`}
                               alt="sent"
                               className="max-h-80 max-w-full rounded-lg object-contain sm:max-w-80 lg:max-w-100"
                             />
                           ) : msg.type === "video" ? (
                             <video
-                              // src={`http://localhost:3000${msg.content}`}
                               src={`${BACKEND_URL}${msg.content}`}
                               controls
                               className="max-h-80 max-w-full rounded-lg sm:max-w-80 lg:max-w-100"
                             />
                           ) : msg.type === "audio" ? (
                             <audio
-                              // src={`http://localhost:3000${msg.content}`}
                               src={`${BACKEND_URL}${msg.content}`}
                               controls
                               preload="metadata"
                               className="w-55 max-w-full p-2 sm:w-64"
                             />
                           ) : (
-                            <p className="wrap-break-words px-2 py-1 text-[13px] leading-5 text-[#111b21] sm:text-[14px]">
+                            <p className="wrap-break-words px-2 py-1 pr-8 text-[13px] leading-5 text-[#111b21] sm:text-[14px]">
                               {msg.content}
                             </p>
                           )}
