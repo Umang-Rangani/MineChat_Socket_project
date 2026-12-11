@@ -361,7 +361,8 @@ export default function UserList() {
   });
 
   // ! AUTO SCROLL
-  // ! AUTO SCROLL
+  const lastMessageId = currentMessages[currentMessages.length - 1]?._id;
+
   useEffect(() => {
     const timer = setTimeout(() => {
       chatEndRef.current?.scrollIntoView({
@@ -371,7 +372,7 @@ export default function UserList() {
     }, 100);
 
     return () => clearTimeout(timer);
-  }, [currentMessages, chatUserId]);
+  }, [lastMessageId, chatUserId]);
 
   // ! SELECTED USER
   const selectedUser = usersData.find((user) => user._id === chatUserId);
