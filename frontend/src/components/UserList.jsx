@@ -583,7 +583,7 @@ export default function UserList() {
       <div
         className={`${
           chatUserId ? "hidden md:flex" : "flex"
-        } h-full min-h-0 w-full shrink-0 flex-col border-r border-[#d1d7db] bg-white md:w-[320px] lg:w-[350px] xl:w-[380px]`}
+        } h-full min-h-0 w-full shrink-0 flex-col border-r border-[#d1d7db] bg-white md:w-[320px] lg:w-87.5 xl:w-95`}
       >
         {/* SIDEBAR HEADER */}
         {/* <div className="flex h-16 shrink-0 items-center justify-between bg-[#f0f2f5] px-4 sm:px-5">
@@ -629,7 +629,7 @@ export default function UserList() {
                 <div
                   key={user._id}
                   onClick={() => handleClick(user._id)}
-                  className={`flex h-[76px] cursor-pointer items-center gap-3 px-3 transition sm:px-4 ${
+                  className={`flex h-19 cursor-pointer items-center gap-3 px-3 transition sm:px-4 ${
                     chatUserId === user._id
                       ? "bg-[#f0f2f5]"
                       : "hover:bg-[#f5f6f6]"
@@ -841,7 +841,7 @@ export default function UserList() {
                               src={`http://localhost:3000${msg.content}`}
                               controls
                               preload="metadata"
-                              className="w-[220px] max-w-full p-2 sm:w-64"
+                              className="w-55 max-w-full p-2 sm:w-64"
                             />
                           ) : (
                             <p className="wrap-break-words px-2 py-1 text-[13px] leading-5 text-[#111b21] sm:text-[14px]">
@@ -1028,7 +1028,7 @@ export default function UserList() {
 
                     {/* MEDIA PREVIEW OVERLAY */}
                     {preview && (
-                      <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#F7F5EF] p-3 pt-16 sm:p-6">
+                      <div className="fixed inset-0 z-60 flex flex-col items-center justify-center bg-[#F7F5EF] p-3 pt-16 sm:p-6">
                         <div className="relative flex max-h-[75vh] max-w-full items-center justify-center">
                           {previewType === "image" ? (
                             <img

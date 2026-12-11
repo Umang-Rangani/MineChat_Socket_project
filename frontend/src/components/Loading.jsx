@@ -71,7 +71,7 @@ export default function Loading({
           <div className="loader-pulse absolute size-24 rounded-full bg-[#00a884]/15 blur-2xl" />
 
           {/* Outer Orbit */}
-          <div className="loader-orbit-one absolute size-32 rounded-full border-[2px] border-dashed border-[#00a884]/40" />
+          <div className="loader-orbit-one absolute size-32 rounded-full border-2 border-dashed border-[#00a884]/40" />
 
           {/* Inner Orbit */}
           <div className="loader-orbit-two absolute size-24 rounded-full border-2 border-[#25d6a2]/50" />
@@ -81,8 +81,8 @@ export default function Loading({
           <div className="absolute bottom-5 right-4 size-2.5 rounded-full bg-[#25d6a2] shadow-[0_0_12px_#25d6a2]" />
 
           {/* 3D Center Cube */}
-          <div className="loader-float relative z-10 flex size-[62px] items-center justify-center rounded-[20px] border border-white/30 bg-gradient-to-br from-[#25d6a2] via-[#00a884] to-[#007e68] shadow-[0_12px_30px_rgba(0,168,132,0.35)]">
-            <div className="absolute inset-[5px] rounded-[15px] border border-white/25" />
+          <div className="loader-float relative z-10 flex size-15.5 items-center justify-center rounded-[20px] border border-white/30 bg-linear-to-br from-[#25d6a2] via-[#00a884] to-[#007e68] shadow-[0_12px_30px_rgba(0,168,132,0.35)]">
+            <div className="absolute inset-1.25 rounded-[15px] border border-white/25" />
 
             <svg
               viewBox="0 0 40 40"
