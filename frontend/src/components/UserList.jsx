@@ -731,7 +731,6 @@ export default function UserList() {
                     ) : (
                       <div className="size-12 overflow-hidden rounded-full bg-[#dfe5e7]">
                         <img
-                          // src={`http://localhost:3000${user.image}`}
                           src={`${BACKEND_URL}${user.image}`}
                           alt={user.name}
                           className="h-full w-full object-cover"
@@ -851,7 +850,6 @@ export default function UserList() {
               ) : (
                 <div className="size-10 shrink-0 overflow-hidden rounded-full bg-[#dfe5e7]">
                   <img
-                    // src={`http://localhost:3000${selectedUser.image}`}
                     src={`${BACKEND_URL}${selectedUser.image}`}
                     alt={selectedUser.name}
                     className="h-full w-full object-cover"
