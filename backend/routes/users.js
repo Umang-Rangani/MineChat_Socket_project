@@ -7,7 +7,7 @@ const router = express.Router();
 const authMiddleware = require("../middleware/authMiddleware");
 const User = require("../model/user");
 const Message = require("../model/message");
-const { default: mongoose } = require("mongoose");
+const mongoose = require("mongoose");
 
 /* GET users listing. */
 
