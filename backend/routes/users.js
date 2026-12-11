@@ -77,7 +77,7 @@ router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    console.log("email, password", email, password);
+    // console.log("email, password", email, password);
 
     // 1. Validate input
     if (!email || !password) {
@@ -90,7 +90,7 @@ router.post("/login", async (req, res) => {
     // 2. Find user
     const user = await User.findOne({ email });
 
-    console.log("user", user);
+    // console.log("user", user);
 
     if (!user) {
       return res.status(401).json({
@@ -99,12 +99,12 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    console.log(
-      "password",
-      typeof password,
-      "user.password",
-      typeof user.password,
-    );
+    // console.log(
+    //   "password",
+    //   typeof password,
+    //   "user.password",
+    //   typeof user.password,
+    // );
 
     // 3. Compare password
     const isPasswordValid = await bcrypt.compare(password, user.password);
@@ -148,9 +148,7 @@ router.post("/login", async (req, res) => {
     });
   } catch (error) {
     console.error("Login Error:", error);
-    console.log("Login Error:", error);
-
-    
+    // console.log("Login Error:", error);
 
     return res.status(500).json({
       success: false,
@@ -163,10 +161,9 @@ router.post("/logout", (req, res) => {
   try {
     res.clearCookie("token", {
       httpOnly: true,
-
-      secure: process.env.NODE_ENV === "production",
-
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: true,
+      sameSite: "none",
+      path: "/",
     });
 
     return res.status(200).json({
@@ -211,6 +208,16 @@ router.get("/profile", authMiddleware, async (req, res) => {
   }
 });
 
+// ! check API
+router.get("/all", async (req, res) => {
+  try {
+    const data = await User.find().select("-password");
+    res.status(200).json(data);
+  } catch (error) {
+    console.log(error);
+  }
+});
+
 // ! userProfile multer logic
 router.get("/:id", async (req, res) => {
   try {
@@ -235,16 +242,6 @@ router.put("/:id", async (req, res) => {
     res.status(200).json(data);
   } catch (error) {
     res.status(500).json(error);
-  }
-});
-
-// ! check API
-router.get("/all", async (req, res) => {
-  try {
-    const data = await User.find();
-    res.status(200).json(data);
-  } catch (error) {
-    console.log(error);
   }
 });
 
