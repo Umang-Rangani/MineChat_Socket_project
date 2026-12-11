@@ -21,6 +21,18 @@ export default function UserProfile() {
   const navigate = useNavigate();
   const [shimmer, setShimmer] = useState(false);
 
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+
+  const getMediaUrl = (url) => {
+    if (!url) return "";
+
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+
+    return `${BACKEND_URL}${url}`;
+  };
+
   // ! Users Logic
   const getUsersData = async () => {
     try {
@@ -88,7 +100,7 @@ export default function UserProfile() {
                 ) : (
                   <div className="size-[76px] shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-[#e0f2ed] shadow-sm">
                     <img
-                      src={`http://localhost:3000${user.image}`}
+                      src={getMediaUrl(user.image)}
                       alt={user.name}
                       className="h-full w-full object-cover"
                     />
@@ -242,7 +254,7 @@ export default function UserProfile() {
                     ) : (
                       <div className="size-11 shrink-0 overflow-hidden rounded-xl bg-[#e5f1ed] sm:size-12">
                         <img
-                          src={`http://localhost:3000${contact.image}`}
+                          src={getMediaUrl(contact.image)}
                           alt={contact.name}
                           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                         />

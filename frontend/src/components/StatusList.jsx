@@ -22,6 +22,8 @@ import { deleteFile, uploadFile } from "../utils/uploadFile";
 export default function StatusList() {
   const { user } = useUser();
 
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+
   const [usersData, setUsersData] = useState([]);
   const [statusDataList, setStatusDataList] = useState([]);
   const [selectedStatuses, setSelectedStatuses] = useState([]);
@@ -45,6 +47,16 @@ export default function StatusList() {
 
   const showMobilePanel =
     selectedStatuses.length > 0 || statusView === "create";
+
+  const getMediaUrl = (url) => {
+    if (!url) return "";
+
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+
+    return `${BACKEND_URL}${url}`;
+  };
 
   // GET USERS
   const getUsersData = async () => {
@@ -274,7 +286,7 @@ export default function StatusList() {
       <aside
         className={`${
           showMobilePanel ? "hidden" : "flex"
-        } h-full min-h-0 w-full shrink-0 flex-col border-r border-[#e9edef] bg-white md:flex md:w-[340px] lg:w-[370px]`}
+        } h-full min-h-0 w-full shrink-0 flex-col border-r border-[#e9edef] bg-white md:flex md:w-85 lg:w-[370px]`}
       >
         {/* HEADER */}
         <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-[#e9edef] px-5 sm:px-6">
@@ -315,13 +327,13 @@ export default function StatusList() {
               <div
                 className={`size-[58px] rounded-full p-[3px] ${
                   myStatuses.length > 0
-                    ? "bg-gradient-to-tr from-[#00a884] to-[#62d9a9]"
+                    ? "bg-linear-tr from-[#00a884] to-[#62d9a9]"
                     : "bg-[#e9edef]"
                 }`}
               >
                 {user?.image ? (
                   <img
-                    src={`http://localhost:3000${user.image}`}
+                    src={getMediaUrl(user.image)}
                     alt={user.name}
                     className="size-full rounded-full border-[3px] border-white object-cover"
                   />
@@ -394,13 +406,13 @@ export default function StatusList() {
                   <div
                     className={`size-[54px] shrink-0 rounded-full p-[3px] ${
                       hasStatus
-                        ? "bg-gradient-to-tr from-[#00a884] to-[#62d9a9]"
+                        ? "bg-linear-to-tr from-[#00a884] to-[#62d9a9]"
                         : "bg-[#e9edef]"
                     }`}
                   >
                     {item.image ? (
                       <img
-                        src={`http://localhost:3000${item.image}`}
+                        src={getMediaUrl(item.image)}
                         alt={item.name}
                         className="size-full rounded-full border-[3px] border-white object-cover"
                       />
@@ -493,7 +505,7 @@ export default function StatusList() {
         {selectedStatuses.length === 0 && statusView === "create" && (
           <div className="flex min-h-0 flex-1 flex-col bg-[#f5f7f8]">
             {/* CREATE HEADER */}
-            <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-[#263840] bg-[#111b21] px-4 text-white sm:px-6">
+            <div className="flex h-17 shrink-0 items-center justify-between border-b border-[#263840] bg-[#111b21] px-4 text-white sm:px-6">
               <div className="flex items-center gap-3">
                 <button
                   onClick={handleCloseCreate}
@@ -651,7 +663,7 @@ export default function StatusList() {
                     </div>
 
                     <div
-                      className="flex min-h-[380px] flex-col justify-center p-4 sm:min-h-[440px] sm:p-8"
+                      className="flex min-h-95 flex-col justify-center p-4 sm:min-h-110 sm:p-8"
                       style={{ color: statusData.textColor }}
                     >
                       <textarea
@@ -734,7 +746,7 @@ export default function StatusList() {
                     {/* BODY */}
                     <div className="grid grid-cols-1 lg:grid-cols-2">
                       {/* MEDIA PREVIEW */}
-                      <div className="flex min-h-[230px] items-center justify-center bg-[#111b21] p-3 sm:min-h-[280px] lg:min-h-[370px]">
+                      <div className="flex min-h-57.5 items-center justify-center bg-[#111b21] p-3 sm:min-h-[280px] lg:min-h-[370px]">
                         <input
                           ref={fileInputRef}
                           type="file"
@@ -744,18 +756,18 @@ export default function StatusList() {
                         />
 
                         {preview ? (
-                          <div className="relative flex min-h-[210px] w-full items-center justify-center overflow-hidden rounded-xl sm:min-h-[250px] lg:min-h-[340px]">
+                          <div className="relative flex min-h-[210px] w-full items-center justify-center overflow-hidden rounded-xl sm:min-h-[250px] lg:min-h-85">
                             {pimage?.type?.startsWith("video/") ? (
                               <video
                                 src={preview}
                                 controls
-                                className="max-h-[340px] max-w-full rounded-lg object-contain"
+                                className="max-h-85 max-w-full rounded-lg object-contain"
                               />
                             ) : (
                               <img
                                 src={preview}
                                 alt="Status preview"
-                                className="max-h-[340px] max-w-full rounded-lg object-contain"
+                                className="max-h-85 max-w-full rounded-lg object-contain"
                               />
                             )}
 
@@ -876,7 +888,7 @@ export default function StatusList() {
         {selectedStatuses.length > 0 && currentStatus && (
           <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#0b141a]">
             {/* VIEWER TOP BAR */}
-            <div className="absolute left-0 right-0 top-0 z-20 bg-gradient-to-b from-black/80 to-transparent px-3 pb-8 pt-3 sm:px-6 sm:pt-5">
+            <div className="absolute left-0 right-0 top-0 z-20 bg-linear-b from-black/80 to-transparent px-3 pb-8 pt-3 sm:px-6 sm:pt-5">
               <div className="mb-4 flex gap-1">
                 {selectedStatuses.map((status, index) => (
                   <div
@@ -905,7 +917,7 @@ export default function StatusList() {
 
                   {currentStatus.userId?.image ? (
                     <img
-                      src={`http://localhost:3000${currentStatus.userId.image}`}
+                      src={getMediaUrl(currentStatus.userId.image)}
                       alt={currentStatus.userId.name}
                       className="size-10 shrink-0 rounded-full object-cover"
                     />
@@ -958,23 +970,23 @@ export default function StatusList() {
                   }}
                 >
                   <div className="max-h-full overflow-y-auto">
-                    <p className="break-words text-3xl font-semibold leading-snug sm:text-4xl">
+                    <p className="wrap-break-words text-3xl font-semibold leading-snug sm:text-4xl">
                       {currentStatus.content}
                     </p>
 
                     {currentStatus.description && (
-                      <p className="mt-5 break-words text-sm opacity-75 sm:text-base">
+                      <p className="mt-5 wrap-break-words text-sm opacity-75 sm:text-base">
                         {currentStatus.description}
                       </p>
                     )}
-                  </div>
+                  </div>  
                 </div>
               )}
 
               {currentStatus.type === "image" && (
                 <div className="relative flex h-full max-h-[680px] w-full max-w-[430px] items-center justify-center">
                   <img
-                    src={`http://localhost:3000${currentStatus.content}`}
+                    src={getMediaUrl(currentStatus.content)}
                     alt="Status"
                     className="max-h-full max-w-full rounded-xl object-contain"
                   />
@@ -990,7 +1002,7 @@ export default function StatusList() {
               {currentStatus.type === "video" && (
                 <div className="relative flex h-full max-h-[680px] w-full max-w-[430px] items-center justify-center">
                   <video
-                    src={`http://localhost:3000${currentStatus.content}`}
+                    src={getMediaUrl(currentStatus.content)}
                     controls
                     autoPlay
                     loop

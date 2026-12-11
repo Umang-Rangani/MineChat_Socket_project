@@ -157,7 +157,10 @@ export default function UserProfileChange() {
   const imagePreview = localPreview
     ? localPreview
     : product.image
-      ? `http://localhost:3000${product.image}`
+      ? product.image.startsWith("http://") ||
+        product.image.startsWith("https://")
+        ? product.image
+        : `${import.meta.env.VITE_BACKEND_URL}${product.image}`
       : "";
 
   if (loading) {

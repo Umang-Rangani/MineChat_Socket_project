@@ -12,6 +12,8 @@ export default function Header() {
   const isStatusActive = location.pathname === "/status";
   const isProfileActive = location.pathname === "/profile";
 
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+
   const userHandle = () => {
     navigate("/profile");
   };
@@ -84,7 +86,7 @@ export default function Header() {
               ) : (
                 <div className="size-9 sm:size-10 shrink-0 overflow-hidden rounded-full bg-[#dfe5e7]">
                   <img
-                    src={`http://localhost:3000${user.image}`}
+                    src={`${BACKEND_URL}${user.image}`}
                     alt={user.name}
                     className="h-full w-full object-cover transition duration-300 hover:scale-105"
                   />
