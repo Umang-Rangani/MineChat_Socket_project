@@ -17,6 +17,7 @@ import { io } from "socket.io-client";
 import { useSearchParams } from "react-router-dom";
 import { uploadFile } from "../utils/uploadFile";
 import Loading from "./Loading";
+import DeleteMessageDialog from "./DeleteMessageDialog";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
@@ -34,6 +35,12 @@ export default function UserList() {
 
   const [messages, setMessages] = useState([]);
   const [openMessageMenu, setOpenMessageMenu] = useState(null);
+
+  const [deleteDialog, setDeleteDialog] = useState({
+    isOpen: false,
+    message: null,
+    type: null,
+  });
 
   const [showEmoji, setShowEmoji] = useState(false);
 
@@ -287,28 +294,62 @@ export default function UserList() {
 
   // ! DELETE MESSAGE FOR ME
   const deleteMessageForMe = (msg) => {
-    if (!window.confirm("Delete this message for you?")) return;
-
-    socket.emit("deleteForMe", {
-      messageId: msg._id,
-      userId: user._id,
-    });
-
     setOpenMessageMenu(null);
+
+    setDeleteDialog({
+      isOpen: true,
+      message: msg,
+      type: "me",
+    });
   };
 
   // ! DELETE MESSAGE FOR EVERYONE
   const deleteMessageForEveryone = (msg) => {
     if (String(msg.sender) !== String(user?._id)) return;
 
-    if (!window.confirm("Delete this message for everyone?")) return;
-
-    socket.emit("deleteForEveryone", {
-      messageId: msg._id,
-      userId: user._id,
-    });
-
     setOpenMessageMenu(null);
+
+    setDeleteDialog({
+      isOpen: true,
+      message: msg,
+      type: "everyone",
+    });
+  };
+
+  // ! CONFIRM DELETE MESSAGE
+  const handleConfirmDelete = () => {
+    const { message, type } = deleteDialog;
+
+    if (!message?._id) return;
+
+    if (type === "me") {
+      socket.emit("deleteForMe", {
+        messageId: message._id,
+        userId: user._id,
+      });
+    }
+
+    if (type === "everyone") {
+      socket.emit("deleteForEveryone", {
+        messageId: message._id,
+        userId: user._id,
+      });
+    }
+
+    setDeleteDialog({
+      isOpen: false,
+      message: null,
+      type: null,
+    });
+  };
+
+  // ! CLOSE DELETE DIALOG
+  const closeDeleteDialog = () => {
+    setDeleteDialog({
+      isOpen: false,
+      message: null,
+      type: null,
+    });
   };
 
   // ! CURRENT CHAT MESSAGES
@@ -847,7 +888,10 @@ export default function UserList() {
             </div>
 
             {/* CHAT MESSAGES */}
-            <div className="whatsapp-scroll min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5 sm:py-5 lg:px-8 lg:py-6">
+            <div
+              onClick={() => setOpenMessageMenu(null)}
+              className="whatsapp-scroll min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5 sm:py-5 lg:px-8 lg:py-6"
+            >
               <div className="mx-auto flex max-w-5xl flex-col gap-2">
                 <div className="my-3 flex justify-center">
                   <span className="rounded-lg bg-white px-3 py-1 text-[10px] text-[#667781] shadow-sm">
@@ -874,19 +918,23 @@ export default function UserList() {
                           <div className="absolute right-1 top-1 z-30">
                             <button
                               type="button"
-                              onClick={() =>
+                              onClick={(e) => {
+                                e.stopPropagation();
                                 setOpenMessageMenu((prev) =>
                                   prev === msg._id ? null : msg._id,
-                                )
-                              }
-                              className="flex size-7 items-center justify-center rounded-full bg-white/70 text-[#54656f] shadow-sm transition hover:bg-white"
+                                );
+                              }}
+                              className="flex size-7 items-center justify-center   text-[#54656f]  transition hover:text-green-400 "
                               title="Message options"
                             >
                               <MoreVertical size={17} />
                             </button>
 
                             {openMessageMenu === msg._id && (
-                              <div className="absolute right-0 bottom-8 z-50 w-52 overflow-hidden rounded-xl border border-[#e9edef] bg-white py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.18)]">
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="absolute right-0 bottom-8 z-50 w-52 overflow-hidden rounded-xl border border-[#e9edef] bg-white py-1.5 shadow-[0_4px_20px_rgba(0,0,0,0.18)]"
+                              >
                                 <button
                                   type="button"
                                   onClick={() => deleteMessageForMe(msg)}
@@ -1221,6 +1269,22 @@ export default function UserList() {
             </div>
           </>
         )}
+
+        <DeleteMessageDialog
+          isOpen={deleteDialog.isOpen}
+          title={
+            deleteDialog.type === "everyone"
+              ? "Delete for everyone?"
+              : "Delete for you?"
+          }
+          message={
+            deleteDialog.type === "everyone"
+              ? "This message will be deleted for everyone in this chat."
+              : "This message will only be deleted from your chat."
+          }
+          onCancel={closeDeleteDialog}
+          onConfirm={handleConfirmDelete}
+        />
       </div>
     </div>
   );
