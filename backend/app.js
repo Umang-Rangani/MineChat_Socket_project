@@ -99,7 +99,6 @@ function setupSocket(io) {
         userId,
       });
 
-      console.log("Online users:", Array.from(onlineUsers.keys()));
     });
 
     // ! privateMessage send => GET & save database

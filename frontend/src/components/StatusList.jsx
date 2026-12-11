@@ -216,8 +216,16 @@ export default function StatusList() {
         handleCloseCreate();
       }
     } catch (error) {
-      console.log("Status Error:", error.response?.data || error.message);
-      alert("Unable to publish status. Please try again.");
+      console.error("Status Publish Error:", error);
+      console.error("API Response:", error.response?.data);
+      console.error("API Status:", error.response?.status);
+
+      const message =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.message;
+
+      alert(message || "Unable to publish status");
     } finally {
       setPublishing(false);
     }
@@ -327,7 +335,7 @@ export default function StatusList() {
               <div
                 className={`size-[58px] rounded-full p-[3px] ${
                   myStatuses.length > 0
-                    ? "bg-linear-tr from-[#00a884] to-[#62d9a9]"
+                    ? "bg-linear-to-tr from-[#00a884] via-[#25d366] to-[#62d9a9]"
                     : "bg-[#e9edef]"
                 }`}
               >
@@ -404,9 +412,9 @@ export default function StatusList() {
                   }`}
                 >
                   <div
-                    className={`size-[54px] shrink-0 rounded-full p-[3px] ${
+                    className={`size-[58px] shrink-0 rounded-full p-[3px] ${
                       hasStatus
-                        ? "bg-linear-to-tr from-[#00a884] to-[#62d9a9]"
+                        ? "bg-gradient-to-tr from-[#00a884] via-[#25d366] to-[#62d9a9]"
                         : "bg-[#e9edef]"
                     }`}
                   >
@@ -979,7 +987,7 @@ export default function StatusList() {
                         {currentStatus.description}
                       </p>
                     )}
-                  </div>  
+                  </div>
                 </div>
               )}
 
