@@ -29,6 +29,39 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
+let mongoConnectionPromise = null;
+
+const connectDB = async () => {
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
+
+  if (!mongoConnectionPromise) {
+    mongoConnectionPromise = mongoose
+      .connect(process.env.MONGO_URI)
+      .catch((error) => {
+        mongoConnectionPromise = null;
+        throw error;
+      });
+  }
+
+  await mongoConnectionPromise;
+};
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error("MongoDB Connection Error:", error.message);
+
+    res.status(503).json({
+      success: false,
+      message: "Database connection failed. Please try again.",
+    });
+  }
+});
+
 app.use(
   cors({
     origin: process.env.ALLOWED_ORIGIN,
@@ -41,15 +74,6 @@ app.use("/users", usersRouter);
 app.use("/message", messageRouter);
 app.use("/status", statusRouter);
 app.use("/uploads", uploadsRouter);
-
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("MongoDB Connect");
-  })
-  .catch((err) => {
-    console.error("MongoDB Error:", err);
-  });
 
 // ! SOCKET.IO
 const onlineUsers = new Map();
