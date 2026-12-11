@@ -644,7 +644,8 @@ export default function UserList() {
                     ) : (
                       <div className="size-12 overflow-hidden rounded-full bg-[#dfe5e7]">
                         <img
-                          src={`http://localhost:3000${user.image}`}
+                          // src={`http://localhost:3000${user.image}`}
+                          src={`${BACKEND_URL}${user.image}`}
                           alt={user.name}
                           className="h-full w-full object-cover"
                         />
@@ -763,7 +764,8 @@ export default function UserList() {
               ) : (
                 <div className="size-10 shrink-0 overflow-hidden rounded-full bg-[#dfe5e7]">
                   <img
-                    src={`http://localhost:3000${selectedUser.image}`}
+                    // src={`http://localhost:3000${selectedUser.image}`}
+                    src={`${BACKEND_URL}${selectedUser.image}`}
                     alt={selectedUser.name}
                     className="h-full w-full object-cover"
                   />
@@ -826,19 +828,22 @@ export default function UserList() {
                         <div>
                           {msg.type === "image" ? (
                             <img
-                              src={`http://localhost:3000${msg.content}`}
+                              // src={`http://localhost:3000${msg.content}`}
+                              src={`${BACKEND_URL}${msg.content}`}
                               alt="sent"
                               className="max-h-80 max-w-full rounded-lg object-contain sm:max-w-80 lg:max-w-100"
                             />
                           ) : msg.type === "video" ? (
                             <video
-                              src={`http://localhost:3000${msg.content}`}
+                              // src={`http://localhost:3000${msg.content}`}
+                              src={`${BACKEND_URL}${msg.content}`}
                               controls
                               className="max-h-80 max-w-full rounded-lg sm:max-w-80 lg:max-w-100"
                             />
                           ) : msg.type === "audio" ? (
                             <audio
-                              src={`http://localhost:3000${msg.content}`}
+                              // src={`http://localhost:3000${msg.content}`}
+                              src={`${BACKEND_URL}${msg.content}`}
                               controls
                               preload="metadata"
                               className="w-55 max-w-full p-2 sm:w-64"
