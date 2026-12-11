@@ -12,7 +12,6 @@ var usersRouter = require("./routes/users");
 var messageRouter = require("./routes/message");
 var statusRouter = require("./routes/status");
 var uploadsRouter = require("./routes/upload");
-
 const Message = require("./model/message");
 const User = require("./model/user");
 
