@@ -23,10 +23,25 @@ var app = express();
 
 //  MIDDLEWARE
 
+// app.use(logger("dev"));
+// app.use(express.json());
+// app.use(express.urlencoded({ extended: false }));
+// app.use(cookieParser());
+// app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
 app.use(logger("dev"));
+
+app.use(
+  cors({
+    origin: process.env.ALLOWED_ORIGIN,
+    credentials: true,
+  }),
+);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
+
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 let mongoConnectionPromise = null;
@@ -62,12 +77,7 @@ app.use(async (req, res, next) => {
   }
 });
 
-app.use(
-  cors({
-    origin: process.env.ALLOWED_ORIGIN,
-    credentials: true,
-  }),
-);
+
 
 app.use("/", indexRouter);
 app.use("/users", usersRouter);

@@ -58,13 +58,13 @@ export default function StatusList() {
     return `${BACKEND_URL}${url}`;
   };
 
-  // GET USERS
+  // GET USERS WITH ACTIVE STATUS
   const getUsersData = async () => {
     try {
-      const res = await axiosInstance.get("/users");
+      const res = await axiosInstance.get("/status/users");
       setUsersData(res.data);
     } catch (error) {
-      console.log("Users Error:", error);
+      console.log("Status Users Error:", error);
     }
   };
 
@@ -384,74 +384,63 @@ export default function StatusList() {
             Recent updates
           </p>
           <span className="text-xs text-[#8696a0]">
-            {usersData.length} contacts
+            {usersData.filter((item) => item._id !== user?._id).length} updates
           </span>
         </div>
 
         {/* USERS LIST */}
         <div className="whatsapp-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-4">
-          {usersData
-            .filter((item) => item._id !== user?._id)
-            .map((item) => {
-              const userStatuses = getUserStatus(item._id);
-              const hasStatus = userStatuses.length > 0;
+          {usersData.filter((item) => item._id !== user?._id).length > 0 ? (
+            usersData
+              .filter((item) => item._id !== user?._id)
+              .map((item) => {
+                const userStatuses = getUserStatus(item._id);
 
-              return (
-                <div
-                  key={item._id}
-                  onClick={() => {
-                    if (hasStatus) {
-                      setSelectedStatuses(userStatuses);
-                      setCurrentStatusIndex(0);
-                    }
-                  }}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-3 transition ${
-                    hasStatus
-                      ? "cursor-pointer hover:bg-[#f0f7f4]"
-                      : "cursor-default hover:bg-[#f7f8f8]"
-                  }`}
-                >
+                return (
                   <div
-                    className={`size-[58px] shrink-0 rounded-full p-[3px] ${
-                      hasStatus
-                        ? "bg-gradient-to-tr from-[#00a884] via-[#25d366] to-[#62d9a9]"
-                        : "bg-[#e9edef]"
-                    }`}
+                    key={item._id}
+                    onClick={() => {
+                      if (userStatuses.length > 0) {
+                        setSelectedStatuses(userStatuses);
+                        setCurrentStatusIndex(0);
+                      }
+                    }}
+                    className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-[#f0f7f4]"
                   >
-                    {item.image ? (
-                      <img
-                        src={getMediaUrl(item.image)}
-                        alt={item.name}
-                        className="size-full rounded-full border-[3px] border-white object-cover"
-                      />
-                    ) : (
-                      <div className="flex size-full items-center justify-center rounded-full border-[3px] border-white bg-[#dfe5e7] text-lg font-semibold text-[#54656f]">
-                        {item.name?.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                  </div>
+                    <div className="size-[58px] shrink-0 rounded-full bg-gradient-to-tr from-[#00a884] via-[#25d366] to-[#62d9a9] p-[3px]">
+                      {item.image ? (
+                        <img
+                          src={getMediaUrl(item.image)}
+                          alt={item.name}
+                          className="size-full rounded-full border-[3px] border-white object-cover"
+                        />
+                      ) : (
+                        <div className="flex size-full items-center justify-center rounded-full border-[3px] border-white bg-[#dfe5e7] text-lg font-semibold text-[#54656f]">
+                          {item.name?.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                    </div>
 
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-semibold text-[#111b21]">
-                      {item.name}
-                    </p>
-                    <p className="mt-1 truncate text-[12px] text-[#667781]">
-                      {hasStatus
-                        ? `Today at ${formatTime(userStatuses[userStatuses.length - 1].createdAt)}`
-                        : "No status update"}
-                    </p>
-                  </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14px] font-semibold text-[#111b21]">
+                        {item.name}
+                      </p>
 
-                  {hasStatus && (
+                      <p className="mt-1 truncate text-[12px] text-[#667781]">
+                        Today at{" "}
+                        {formatTime(
+                          userStatuses[userStatuses.length - 1].createdAt,
+                        )}
+                      </p>
+                    </div>
+
                     <span className="size-2 rounded-full bg-[#00a884]" />
-                  )}
-                </div>
-              );
-            })}
-
-          {usersData.length === 0 && (
+                  </div>
+                );
+              })
+          ) : (
             <div className="px-5 py-10 text-center text-sm text-[#8696a0]">
-              No contacts available
+              No recent status updates
             </div>
           )}
         </div>
