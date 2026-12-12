@@ -33,26 +33,38 @@ router.get("/", authMiddleware, async (req, res) => {
 
 router.get("/users", authMiddleware, async (req, res) => {
   try {
+    const currentUserId = req.user.userId;
+
     const data = await Status.find({
       expiresAt: { $gt: new Date() },
+      userId: { $ne: currentUserId },
     })
       .populate("userId", "name image")
       .sort({ createdAt: -1 });
 
-    // Remove duplicate users and keep their active statuses
     const usersMap = new Map();
 
     data.forEach((status) => {
-      if (status.userId) {
-        const userId = status.userId._id.toString();
+      if (!status.userId) return;
 
-        if (!usersMap.has(userId)) {
-          usersMap.set(userId, {
-            _id: status.userId._id,
-            name: status.userId.name,
-            image: status.userId.image,
-          });
-        }
+      const userId = status.userId._id.toString();
+
+      if (!usersMap.has(userId)) {
+        usersMap.set(userId, {
+          _id: status.userId._id,
+          name: status.userId.name,
+          image: status.userId.image,
+          hasUnseenStatus: false,
+          latestStatusAt: status.createdAt,
+        });
+      }
+
+      const isSeen = status.viewers.some(
+        (viewer) => viewer.user.toString() === currentUserId.toString(),
+      );
+
+      if (!isSeen) {
+        usersMap.get(userId).hasUnseenStatus = true;
       }
     });
 
@@ -80,6 +92,60 @@ router.get("/my-status", authMiddleware, async (req, res) => {
 
     res.status(500).json({
       message: "Failed to get status",
+    });
+  }
+});
+
+// MARK STATUS AS SEEN
+router.post("/:id/view", authMiddleware, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user.userId;
+
+    const status = await Status.findOne({
+      _id: id,
+      expiresAt: { $gt: new Date() },
+    });
+
+    if (!status) {
+      return res.status(404).json({
+        success: false,
+        message: "Status not found or expired",
+      });
+    }
+
+    if (status.userId.toString() === userId.toString()) {
+      return res.status(200).json({
+        success: true,
+        message: "Own status",
+      });
+    }
+
+    await Status.updateOne(
+      {
+        _id: id,
+        "viewers.user": { $ne: userId },
+      },
+      {
+        $push: {
+          viewers: {
+            user: userId,
+            viewedAt: new Date(),
+          },
+        },
+      },
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Status marked as seen",
+    });
+  } catch (error) {
+    console.log("Mark Status Seen Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to mark status as seen",
     });
   }
 });

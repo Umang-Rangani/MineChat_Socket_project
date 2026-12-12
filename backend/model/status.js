@@ -1,17 +1,17 @@
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
 
 const statusSchema = new mongoose.Schema(
   {
     userId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'UserWhatapp',
+      ref: "UserWhatapp",
       required: true,
     },
 
     type: {
       type: String,
-      enum: ['text', 'image', 'video'],
-      default: 'text',
+      enum: ["text", "image", "video"],
+      default: "text",
     },
 
     content: {
@@ -25,19 +25,22 @@ const statusSchema = new mongoose.Schema(
 
     backgroundColor: {
       type: String,
-      default: '#000000',
+      default: "#000000",
     },
+
     textColor: {
       type: String,
-      default: '#ffffff',
+      default: "#ffffff",
     },
 
     viewers: [
       {
         user: {
           type: mongoose.Schema.Types.ObjectId,
-          ref: 'User',
+          ref: "UserWhatapp",
+          required: true,
         },
+
         viewedAt: {
           type: Date,
           default: Date.now,
@@ -53,10 +56,10 @@ const statusSchema = new mongoose.Schema(
   {
     timestamps: true,
   },
-)
+);
 
-statusSchema.index({ expiresAt: 1 })
+statusSchema.index({ expiresAt: 1 });
 
-const Status = mongoose.model('StatusWhatapp', statusSchema)
+const Status = mongoose.model("StatusWhatapp", statusSchema);
 
-export default Status
+export default Status;

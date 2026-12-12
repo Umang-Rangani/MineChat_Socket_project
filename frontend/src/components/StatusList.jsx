@@ -68,6 +68,19 @@ export default function StatusList() {
     }
   };
 
+  // MARK STATUS AS SEEN
+  const markStatusAsSeen = async (statusId) => {
+    try {
+      await axiosInstance.post(`/status/${statusId}/view`);
+      await getUsersData();
+    } catch (error) {
+      console.log(
+        "Mark Status Seen Error:",
+        error.response?.data || error.message,
+      );
+    }
+  };
+
   // GET STATUS
   const getStatusData = async () => {
     try {
@@ -403,11 +416,18 @@ export default function StatusList() {
                       if (userStatuses.length > 0) {
                         setSelectedStatuses(userStatuses);
                         setCurrentStatusIndex(0);
+                        markStatusAsSeen(userStatuses[0]._id);
                       }
                     }}
                     className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-[#f0f7f4]"
                   >
-                    <div className="size-[58px] shrink-0 rounded-full bg-gradient-to-tr from-[#00a884] via-[#25d366] to-[#62d9a9] p-[3px]">
+                    <div
+                      className={`size-[58px] shrink-0 rounded-full p-[3px] ${
+                        item.hasUnseenStatus
+                          ? "bg-gradient-to-tr from-[#00a884] via-[#25d366] to-[#62d9a9]"
+                          : "bg-[#c5c9cc]"
+                      }`}
+                    >
                       {item.image ? (
                         <img
                           src={getMediaUrl(item.image)}
@@ -1019,7 +1039,11 @@ export default function StatusList() {
             {/* PREVIOUS */}
             {currentStatusIndex > 0 && (
               <button
-                onClick={() => setCurrentStatusIndex((prev) => prev - 1)}
+                onClick={() => {
+                  const nextIndex = currentStatusIndex - 1;
+                  setCurrentStatusIndex(nextIndex);
+                  markStatusAsSeen(selectedStatuses[nextIndex]._id);
+                }}
                 className="absolute left-2 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition hover:bg-black/70 sm:left-5 sm:size-12"
               >
                 <ArrowLeft size={22} />
@@ -1029,7 +1053,11 @@ export default function StatusList() {
             {/* NEXT */}
             {currentStatusIndex < selectedStatuses.length - 1 && (
               <button
-                onClick={() => setCurrentStatusIndex((prev) => prev + 1)}
+                onClick={() => {
+                  const nextIndex = currentStatusIndex + 1;
+                  setCurrentStatusIndex(nextIndex);
+                  markStatusAsSeen(selectedStatuses[nextIndex]._id);
+                }}
                 className="absolute right-2 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition hover:bg-black/70 sm:right-5 sm:size-12"
               >
                 <ArrowRight size={22} />
