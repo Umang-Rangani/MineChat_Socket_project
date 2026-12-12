@@ -36,6 +36,8 @@ export default function UserList() {
   const [messages, setMessages] = useState([]);
   const [openMessageMenu, setOpenMessageMenu] = useState(null);
 
+  const emojiRef = useRef(null);
+
   const [deleteDialog, setDeleteDialog] = useState({
     isOpen: false,
     message: null,
@@ -273,6 +275,22 @@ export default function UserList() {
     getMessages();
   }, [chatUserId, user?._id]);
 
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (emojiRef.current && !emojiRef.current.contains(e.target)) {
+        setShowEmoji(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("touchstart", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("touchstart", handleOutsideClick);
+    };
+  }, []);
+
   // ! SELECT USER
   const handleClick = (userId) => {
     setUsersData((prev) =>
@@ -364,14 +382,10 @@ export default function UserList() {
   const lastMessageId = currentMessages[currentMessages.length - 1]?._id;
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      chatEndRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "end",
-      });
-    }, 100);
-
-    return () => clearTimeout(timer);
+    chatEndRef.current?.scrollIntoView({
+      behavior: "instant",
+      block: "end",
+    });
   }, [lastMessageId, chatUserId]);
 
   // ! SELECTED USER
@@ -1065,7 +1079,11 @@ export default function UserList() {
 
                     {/* EMOJI PANEL */}
                     {showEmoji && (
-                      <div className="whatsapp-scroll fixed bottom-20 left-2 right-2 z-50 h-64 overflow-y-auto overscroll-contain rounded-xl bg-white p-3 shadow-xl sm:absolute sm:bottom-20 sm:left-2 sm:right-auto sm:h-80 sm:w-80 sm:p-4">
+                      <div
+                        ref={emojiRef}
+                        onClick={(e) => e.stopPropagation()}
+                        className="whatsapp-scroll fixed bottom-20 left-2 right-2 z-50 h-64 overflow-y-auto overscroll-contain rounded-xl bg-white p-3 shadow-xl sm:absolute sm:bottom-20 sm:left-2 sm:right-auto sm:h-80 sm:w-80 sm:p-4"
+                      >
                         <div className="mb-3 flex items-center justify-between">
                           <p className="text-sm font-semibold text-[#111b21]">
                             Emoji
