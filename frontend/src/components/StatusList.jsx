@@ -1005,6 +1005,14 @@ export default function StatusList() {
                   <img
                     src={getMediaUrl(currentStatus.content)}
                     alt="Status"
+                    onError={(e) => {
+                      console.log("Status Image URL:", e.currentTarget.src);
+                      console.log("Status Content:", currentStatus.content);
+                      console.log("Backend URL:", BACKEND_URL);
+                    }}
+                    onLoad={() => {
+                      console.log("Status image loaded successfully");
+                    }}
                     className="max-h-full max-w-full rounded-xl object-contain"
                   />
 
